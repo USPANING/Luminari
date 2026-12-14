@@ -1,22 +1,26 @@
 package pl.luminari.backendjava.materials;
 
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.web.bind.annotation.*;
+import pl.luminari.backendjava.error.UnauthorizedException;
 
 import java.io.IOException;
 
 @RestController
 @RequestMapping("/materials")
 public class MaterialController {
-    private MaterialImportService materialImportService;
+    private final String adminKey;
+    private final MaterialImportService materialImportService;
 
-    public  MaterialController(MaterialImportService materialImportService) {
+    public  MaterialController(MaterialImportService materialImportService, String adminKey) {
         this.materialImportService = materialImportService;
+        this.adminKey = adminKey;
     }
     @PostMapping("/import")
-    public String importPdf(@RequestParam String fileName, @RequestParam Long subtopicId) throws IOException {
+    public String importPdf(@RequestParam String fileName, @RequestParam Long subtopicId, @RequestHeader(value = "X-Admin-Key", required = false)  @Value("${luminari.admin-key}") String providedKey) throws IOException {
+        if (!adminKey.equals(providedKey)) {
+            throw new UnauthorizedException("Invalid admin key");
+        }
         int count = materialImportService.importPdf(fileName, subtopicId);
         return "Saved " + count + " chunks";
     }
