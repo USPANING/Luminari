@@ -12,7 +12,7 @@ public class MaterialController {
     private final String adminKey;
     private final MaterialImportService materialImportService;
 
-    public  MaterialController(MaterialImportService materialImportService, String adminKey) {
+    public  MaterialController(MaterialImportService materialImportService, @Value("${luminari.admin-key}") String adminKey) {
         this.materialImportService = materialImportService;
         this.adminKey = adminKey;
     }
